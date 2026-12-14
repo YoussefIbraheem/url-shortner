@@ -1,0 +1,41 @@
+# Version control & IDE files
+.git
+.gitignore
+.gitattributes
+.editorconfig
+.vscode
+.idea
+.DS_Store
+
+# Dependencies & compiled frontend assets (rebuilt inside Docker)
+/vendor
+/node_modules
+/public/build
+/public/hot
+
+# Environment & local databases (NEVER bake secrets into images)
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+
+# Laravel caches & logs (keep directory structure via .gitignore)
+/bootstrap/cache/*.php
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/app/public/*
+
+# Testing & CI/CD
+/tests
+phpunit.xml
+.phpunit.result.cache
+
+# Docker files themselves
+Dockerfile*
+docker-compose*
+compose*
+.dockerignore
+README.md
