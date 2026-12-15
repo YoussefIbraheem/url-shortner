@@ -1,8 +1,26 @@
-php lts version**/.classpath
-**/.dockerignore
+# --- Secrets and environment (never bake into the image) ---
 **/.env
+**/.env.*
+**/secrets.dev.yaml
+**/values.dev.yaml
+
+# --- Laravel runtime/cache state (regenerated inside the image) ---
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# --- Dependencies (installed by composer in the build stage) ---
+**/vendor
+**/node_modules
+**/npm-debug.log
+
+# --- VCS / editor / project files ---
 **/.git
 **/.gitignore
+**/.dockerignore
+**/.classpath
 **/.project
 **/.settings
 **/.toolstarget
@@ -12,18 +30,18 @@ php lts version**/.classpath
 **/*.dbmdl
 **/*.jfm
 **/bin
+**/obj
 **/charts
+
+# --- Docker/compose files and infra config (not needed in the image) ---
 **/docker-compose*
-**/docker-compose*.yml
-**/docker-compose*.yaml
 **/compose*.yml
 **/compose*.yaml
 **/Dockerfile*
-**/node_modules
-**/vendor
-**/npm-debug.log
-**/obj
-**/secrets.dev.yaml
-**/values.dev.yaml
+docker
+nginx.conf
+
+# --- Misc ---
+tests
 LICENSE
 README.md
