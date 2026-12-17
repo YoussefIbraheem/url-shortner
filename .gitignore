@@ -32,6 +32,7 @@ yarn-error.log
 /.junie
 /.kiro
 /.pi
+/.github
 /.mcp.json
 /AGENTS.md
 /CLAUDE.md
