@@ -1,0 +1,290 @@
+name: url-shortener
+
+# Secrets have NO defaults on purpose: `${VAR:?msg}` makes `docker compose up`
+# fail loudly if one is missing from .env (see .env.example).
+
+x-app-healthcheck: &app-healthcheck
+  test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+  interval: 15s
+  timeout: 5s
+  retries: 3
+  start_period: 10s
+
+x-laravel: &laravel
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: url-shortener-app:latest
+  restart: unless-stopped
+  env_file:
+    - .env
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  environment:
+    APP_ENV: ${APP_ENV:-production}
+    LOG_CHANNEL: stderr
+    # MariaDB: writes -> primary, reads -> replica (read/write split in config/database.php)
+    DB_CONNECTION: mariadb
+    DB_HOST: mariadb-primary
+    DB_READ_HOST: mariadb-replica
+    DB_PORT: 3306
+    DB_DATABASE: ${DB_DATABASE:-shortener}
+    DB_USERNAME: ${DB_USERNAME:-shortener}
+    DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    # Redis: cache/session and queue are separate instances
+    CACHE_STORE: redis
+    SESSION_DRIVER: redis
+    REDIS_HOST: redis-cache
+    REDIS_PORT: 6379
+    QUEUE_CONNECTION: redis
+    REDIS_QUEUE_CONNECTION: queue
+    REDIS_QUEUE_HOST: redis-queue
+    REDIS_QUEUE_PORT: 6379
+    # Silo (S3-compatible object storage)
+    FILESYSTEM_DISK: s3
+    AWS_ACCESS_KEY_ID: ${S3_ROOT_USER:?set S3_ROOT_USER in .env}
+    AWS_SECRET_ACCESS_KEY: ${S3_ROOT_PASSWORD:?set S3_ROOT_PASSWORD in .env}
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_BUCKET: ${S3_BUCKET:-shortener}
+    AWS_ENDPOINT: http://silo:9000
+    AWS_URL: ${S3_PUBLIC_URL:-http://localhost:9000/shortener}
+    AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  depends_on:
+    mariadb-primary:
+      condition: service_healthy
+    mariadb-replica:
+      condition: service_healthy
+    mariadb-replica-setup:
+      condition: service_completed_successfully
+    redis-cache:
+      condition: service_healthy
+    redis-queue:
+      condition: service_healthy
+    silo:
+      condition: service_healthy
+    silo-setup:
+      condition: service_completed_successfully
+  networks:
+    - backend
+
+services:
+  # ---------------- Load balancer (the only public entry point) ----------------
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      app1:
+        condition: service_healthy
+      app2:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # ---------------- Laravel app (php-fpm) x2 ----------------
+  app1:
+    <<: *laravel
+    healthcheck: *app-healthcheck
+
+  app2:
+    <<: *laravel
+    healthcheck: *app-healthcheck
+
+  # ---------------- Queue worker + scheduler (same image, artisan instead of php-fpm) ----------------
+  queue:
+    <<: *laravel
+    command: >
+      php artisan queue:work redis
+      --queue=default --sleep=1 --tries=3 --timeout=60 --max-time=3600
+    healthcheck:
+      disable: true
+
+  scheduler:
+    <<: *laravel
+    command: php artisan schedule:work
+    healthcheck:
+      disable: true
+
+  # ---------------- MariaDB primary (no published port) ----------------
+  mariadb-primary:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --server-id=1
+      - --log-bin=mariadb-bin
+      - --binlog-format=ROW
+      - --gtid-strict-mode=1
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_DATABASE:-shortener}
+      MARIADB_USER: ${DB_USERNAME:-shortener}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      REPL_USER: ${DB_REPL_USER:-repl}
+      REPL_PASSWORD: ${DB_REPL_PASSWORD:?set DB_REPL_PASSWORD in .env}
+    volumes:
+      - mariadb_primary_data:/var/lib/mysql
+      - ./docker/mariadb/primary-init.sh:/docker-entrypoint-initdb.d/10-replication-user.sh:ro
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+
+  # ---------------- MariaDB replica (read-only, no published port) ----------------
+  mariadb-replica:
+    image: mariadb:11.4
+    restart: unless-stopped
+    command:
+      - --server-id=2
+      - --relay-log=mariadb-relay
+      - --read-only=1
+      - --slave-skip-errors=1007,1396   # tolerate duplicate DB/user created by both inits
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${DB_DATABASE:-shortener}
+      MARIADB_USER: ${DB_USERNAME:-shortener}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - mariadb_replica_data:/var/lib/mysql
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      mariadb-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - backend
+
+  # One-shot job (exits 0 when done): points the replica at the primary via GTID
+  mariadb-replica-setup:
+    image: mariadb:11.4
+    restart: "no"
+    depends_on:
+      mariadb-primary:
+        condition: service_healthy
+      mariadb-replica:
+        condition: service_healthy
+    environment:
+      ROOT_PW: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+      REPL_USER: ${DB_REPL_USER:-repl}
+      REPL_PASSWORD: ${DB_REPL_PASSWORD:?set DB_REPL_PASSWORD in .env}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if mariadb -h mariadb-replica -uroot -p"$$ROOT_PW" -e "SHOW SLAVE STATUS\G" | grep -q "Master_Host"; then
+          echo "Replication already configured."; exit 0
+        fi
+        mariadb -h mariadb-replica -uroot -p"$$ROOT_PW" -e "
+          CHANGE MASTER TO MASTER_HOST='mariadb-primary', MASTER_PORT=3306,
+            MASTER_USER='$$REPL_USER', MASTER_PASSWORD='$$REPL_PASSWORD',
+            MASTER_USE_GTID=slave_pos;
+          START SLAVE;"
+        echo "Replication started."
+    networks:
+      - backend
+
+  # ---------------- Redis (cache + sessions, no published port) ----------------
+  redis-cache:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - backend
+
+  # ---------------- Redis (queue, no published port) ----------------
+  # Separate instance: never evicts jobs, persists to disk.
+  redis-queue:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis_queue_data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - backend
+
+  # ---------------- Silo (S3-compatible storage; ports bound to this machine only) ----------------
+  silo:
+    image: pgsty/silo:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ROOT_USER:?set S3_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${S3_ROOT_PASSWORD:?set S3_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${S3_API_PORT:-9000}:9000"
+      - "127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - silo_data:/data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "silo", "healthcheck", "ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # One-shot job (exits 0 when done): creates the bucket
+  silo-setup:
+    image: pgsty/mc:latest
+    restart: "no"
+    depends_on:
+      silo:
+        condition: service_healthy
+    environment:
+      S3_ROOT_USER: ${S3_ROOT_USER:?set S3_ROOT_USER in .env}
+      S3_ROOT_PASSWORD: ${S3_ROOT_PASSWORD:?set S3_ROOT_PASSWORD in .env}
+      S3_BUCKET: ${S3_BUCKET:-shortener}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mc alias set local http://silo:9000 "$$S3_ROOT_USER" "$$S3_ROOT_PASSWORD"
+        mc mb --ignore-existing "local/$$S3_BUCKET"
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  mariadb_primary_data:
+  mariadb_replica_data:
+  redis_queue_data:
+  silo_data:

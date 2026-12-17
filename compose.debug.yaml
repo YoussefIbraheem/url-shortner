@@ -1,0 +1,6 @@
+services:
+  urlshortner:
+    image: urlshortner
+    build:
+      context: .
+      dockerfile: ./Dockerfile
