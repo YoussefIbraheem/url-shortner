@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('links', function (Blueprint $table) {
             $table->id();
             $table->string('destination_url');
-            $table->string('short_url',32)->unique();
+            $table->string('short_code',32)->unique();
             $table->string('status')->default(LinkStatus::ACTIVE);
             $table->dateTime('expires_at')->nullable();
             $table->foreignId('user_id')->nullable()->constrained()->onDelete('set null');
