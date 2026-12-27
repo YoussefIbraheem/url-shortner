@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Services\UrlValidation\Validators;
+namespace App\Helpers\UrlValidation\Validators;
 
-use App\Services\UrlValidation\AbstractHandler;
+use App\Helpers\UrlValidation\AbstractHandler;
 use Illuminate\Validation\ValidationException;
 use Override;
 
-class SchemeValidator extends AbstractHandler
+class HostValidator extends AbstractHandler
 {
     #[Override]
     public function handle(string $url)

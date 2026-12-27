@@ -1,8 +1,6 @@
 <?php
 
-namespace App\Services\UrlValidation;
-
-use App\Services\UrlValidation\Handler;
+namespace App\Helpers\UrlValidation;
 use Override;
 
 class AbstractHandler implements Handler
@@ -16,7 +14,7 @@ class AbstractHandler implements Handler
             return $this->nextHandler->handle($url);
         }
 
-        return null;
+        return true;
     }
 
     public function setNext(Handler $handler)
