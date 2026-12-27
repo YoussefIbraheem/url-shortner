@@ -73,6 +73,45 @@ x-laravel: &laravel
     networks:
         - backend
 
+x-app-develop: &app-develop
+    watch:
+        - action: sync+restart
+          path: ./app
+          target: /var/www/html/app
+          initial_sync: true
+        - action: sync+restart
+          path: ./src
+          target: /var/www/html/src
+          initial_sync: true
+        - action: sync+restart
+          path: ./bootstrap
+          target: /var/www/html/bootstrap
+          initial_sync: true
+        - action: sync+restart
+          path: ./config
+          target: /var/www/html/config
+          initial_sync: true
+        - action: sync+restart
+          path: ./database
+          target: /var/www/html/database
+          initial_sync: true
+        - action: sync+restart
+          path: ./public
+          target: /var/www/html/public
+          initial_sync: true
+        - action: sync+restart
+          path: ./resources
+          target: /var/www/html/resources
+          initial_sync: true
+        - action: sync+restart
+          path: ./routes
+          target: /var/www/html/routes
+          initial_sync: true
+        - action: sync+restart
+          path: ./artisan
+          target: /var/www/html/artisan
+          initial_sync: true
+
 services:
     # ---------------- Load balancer (the only public entry point) ----------------
     nginx:
@@ -96,10 +135,12 @@ services:
     app1:
         <<: *laravel
         healthcheck: *app-healthcheck
+        develop: *app-develop
 
     app2:
         <<: *laravel
         healthcheck: *app-healthcheck
+        develop: *app-develop
 
     # One-shot job: apply any pending Laravel migrations before app services start
     database-migrate:
@@ -119,12 +160,14 @@ services:
             php artisan queue:work redis --queue=default --sleep=1 --tries=3 --timeout=60 --max-time=3600
         healthcheck:
             disable: true
+        develop: *app-develop
 
     scheduler:
         <<: *laravel
         command: php artisan schedule:work
         healthcheck:
             disable: true
+        develop: *app-develop
 
     # ---------------- MariaDB primary (localhost-only port for client tools) ----------------
     mariadb-primary:
