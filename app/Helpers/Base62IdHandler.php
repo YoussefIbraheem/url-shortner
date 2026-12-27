@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Services;
+namespace App\Helpers;
 
 use InvalidArgumentException;
 
 class Base62IdHandler
 {
 
-    private string $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    private static string $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
 
     public static function encode(int $num): string
