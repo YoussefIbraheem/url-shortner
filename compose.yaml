@@ -75,6 +75,8 @@ x-laravel: &laravel
 
 x-app-develop: &app-develop
     watch:
+        # Run `docker compose watch --no-up` with the services already running.
+        # Restart PHP after syncing so OPcache drops its cached code.
         - action: sync+restart
           path: ./app
           target: /var/www/html/app
@@ -84,8 +86,12 @@ x-app-develop: &app-develop
           target: /var/www/html/src
           initial_sync: true
         - action: sync+restart
-          path: ./bootstrap
-          target: /var/www/html/bootstrap
+          path: ./bootstrap/app.php
+          target: /var/www/html/bootstrap/app.php
+          initial_sync: true
+        - action: sync+restart
+          path: ./bootstrap/providers.php
+          target: /var/www/html/bootstrap/providers.php
           initial_sync: true
         - action: sync+restart
           path: ./config

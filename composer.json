@@ -23,6 +23,5 @@
         "livewire/flux": "^2.22"
     },
     "require-dev": {
-        "laravel/pail": "^1.3"
     }
 }
