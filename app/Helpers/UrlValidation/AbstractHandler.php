@@ -3,7 +3,7 @@
 namespace App\Helpers\UrlValidation;
 use Override;
 
-class AbstractHandler implements Handler
+abstract class AbstractHandler implements Handler
 {
     private ?Handler $nextHandler = null;
 
