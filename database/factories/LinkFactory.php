@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Link;
+use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Attributes\UseModel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +20,9 @@ class LinkFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'destination_url' => fake()->url(),
+            'short_code' => fake()->unique()->regexify('[A-Za-z0-9]{6}'),
+            'expires_at' => fake()->optional()->dateTimeBetween('+1 week', '+1 year'),
         ];
     }
 }
