@@ -6,7 +6,7 @@ use App\Helpers\UrlValidation\Validators\HostValidator;
 use App\Helpers\UrlValidation\Validators\IpValidator;
 use App\Helpers\UrlValidation\Validators\SchemeValidator;
 use App\Models\Link;
-use App\Helpers\Base62IdHandler;
+use App\Helpers\Base62IdParser;
 use Illuminate\Support\Facades\DB;
 
 class AddUrl
@@ -24,7 +24,7 @@ class AddUrl
         return DB::transaction(function () use ($url) {
             $nextLinkId = DB::select("SHOW TABLE STATUS LIKE 'links'")[0]->Auto_increment;
 
-            $shortCode = Base62IdHandler::encode($nextLinkId);
+            $shortCode = Base62IdParser::encode($nextLinkId);
 
             $newLink = Link::create([
                 'destination_url' => $url,
