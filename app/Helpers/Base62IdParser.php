@@ -4,7 +4,7 @@ namespace App\Helpers;
 
 use InvalidArgumentException;
 
-class Base62IdHandler
+class Base62IdParser
 {
 
     private static string $chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
