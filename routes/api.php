@@ -1,12 +1,21 @@
 <?php
 
 use App\Http\Controllers\LinkController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Route::get('/user', function (Request $request) {
-//     return $request->user();
-// })->middleware('auth:sanctum');
 
-Route::post('/url', [LinkController::class, 'addUrl'])->middleware('auth:web');
-Route::get('/db/stats', [LinkController::class, 'getTableData'])->middleware('auth:web');
+
+Route::post('/url', [LinkController::class, 'addUrl'])->middleware('auth:sanctum');
+
+Route::get('/db/stats', [LinkController::class, 'getTableData'])->middleware('auth:sanctum');
+
+Route::prefix('/users')->group(function () {
+    Route::get('/', [UserController::class, 'getUser']);
+    Route::post('/register', [UserController::class, 'register']);
+    Route::post('/login', [UserController::class, 'login']);
+    Route::get('/', function (Request $request) {
+        return $request->user();
+    })->middleware('auth:sanctum');
+});
