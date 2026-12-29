@@ -1,0 +1,10 @@
+info:
+  name: User
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+  variables:
+    - name: user_url
+      value: "{{url}}/users"

@@ -1,0 +1,29 @@
+info:
+  name: user_login
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{user_url}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "email":"test@test.com",
+        "password":"password"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        let token = res.body["token"]
+        bru.setEnvVar("token",token)
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

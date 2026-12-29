@@ -1,0 +1,22 @@
+info:
+  name: Untitled
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{url}}/url"
+  body:
+    type: json
+    data: |-
+      {
+        "url":"https://refactoring.guru/design-patterns/chain-of-responsibility/php/example"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

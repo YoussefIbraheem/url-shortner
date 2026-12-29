@@ -1,0 +1,4 @@
+name: url_shortener
+variables:
+  - secret: true
+    name: token
