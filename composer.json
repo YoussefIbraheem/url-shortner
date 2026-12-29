@@ -22,5 +22,8 @@
         "livewire/livewire": "^4.4",
         "livewire/flux": "^2.22",
         "fakerphp/faker": "^1.24"
+    },
+    "require-dev": {
+        "laravel/pail": "^1.3"
     }
 }

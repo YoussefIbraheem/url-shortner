@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Helpers\Base62IdParser;
-use App\Models\Link;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
