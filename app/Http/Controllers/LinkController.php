@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLinkRequest;
-use App\Services\AddUrl;
 use App\Services\GetLinkTableData;
+use App\Services\StoreLink;
 use Exception;
 
 class LinkController extends Controller
@@ -13,7 +13,7 @@ class LinkController extends Controller
     {
         try {
             $url = $request->validated()['url'];
-            (new AddUrl)->execute($url);
+            (new StoreLink)->execute($url);
             return response()->json([
                 "message" => "Link added successfully"
             ]);

@@ -9,7 +9,7 @@ use App\Models\Link;
 use App\Helpers\Base62IdParser;
 use Illuminate\Support\Facades\DB;
 
-class AddUrl
+class StoreLink
 {
     public function execute(string $url): bool
     {
