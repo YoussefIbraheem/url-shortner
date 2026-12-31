@@ -11,9 +11,10 @@ class LinkController extends Controller
     public function createLink(StoreLinkRequest $request)
     {
         try {
-            $url = $request->validated()['url'];
+            $link = $request->validated()['url'];
             $customAlias = $request->validated()['custom_alias'] ?? null;
-            (new StoreLink)->execute($url, $customAlias);
+            $expiredAt = $request->validated()['expired_at'] ?? null;
+            (new StoreLink)->execute($link, $customAlias, $expiredAt);
             return response()->json([
                 "message" => "Link added successfully"
             ]);

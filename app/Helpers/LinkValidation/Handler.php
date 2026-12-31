@@ -4,7 +4,7 @@ namespace App\Helpers\LinkValidation;
 
 interface Handler
 {
-    public function handle(string $url);
+    public function handle(string $link);
     public function setNext(Handler $handler);
 
 }

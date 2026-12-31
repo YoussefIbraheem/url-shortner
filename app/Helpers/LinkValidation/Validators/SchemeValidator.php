@@ -9,9 +9,9 @@ use Override;
 class SchemeValidator extends AbstractHandler
 {
     #[Override]
-    public function handle(string $url)
+    public function handle(string $link)
     {
-        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        $scheme = strtolower((string) parse_url($link, PHP_URL_SCHEME));
 
         if (!in_array($scheme, ['http', 'https'], true)) {
             throw ValidationException::withMessages([
@@ -19,6 +19,6 @@ class SchemeValidator extends AbstractHandler
             ]);
         }
 
-        return parent::handle($url);
+        return parent::handle($link);
     }
 }

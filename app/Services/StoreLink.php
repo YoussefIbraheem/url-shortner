@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class StoreLink
 {
-    public function execute(string $url, ?string $customAlias = null): bool
+    public function execute(string $link, ?string $customAlias = null,?string $expired_at = null): bool
     {
         $schemeCheck = new SchemeValidator();
         $hostCheck = new HostValidator();
@@ -20,9 +20,9 @@ class StoreLink
 
         $schemeCheck->setNext($hostCheck)->setNext($ipCheck);
 
-        $schemeCheck->handle($url);
+        $schemeCheck->handle($link);
 
-        return DB::transaction(function () use ($url, $customAlias) {
+        return DB::transaction(function () use ($link, $customAlias, $expired_at) {
             $nextLinkId = DB::select("SHOW TABLE STATUS LIKE 'links'")[0]->Auto_increment;
 
             if ($customAlias !== null) {
@@ -39,8 +39,9 @@ class StoreLink
             }
 
             $newLink = Link::create([
-                'destination_url' => $url,
+                'destination_url' => $link,
                 'short_code' => $shortCode,
+                'expired_at' => $expired_at,
             ]);
 
             return true;

@@ -9,9 +9,9 @@ use Override;
 class HostValidator extends AbstractHandler
 {
     #[Override]
-    public function handle(string $url)
+    public function handle(string $link)
     {
-         $host = strtolower(trim((string) parse_url($url, PHP_URL_HOST), '[]'));
+         $host = strtolower(trim((string) parse_url($link, PHP_URL_HOST), '[]'));
 
         if ($host === '' || $host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.local')) {
             throw ValidationException::withMessages([
@@ -19,6 +19,6 @@ class HostValidator extends AbstractHandler
             ]);
         }
 
-        return parent::handle($url);
+        return parent::handle($link);
     }
 }

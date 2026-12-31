@@ -10,9 +10,9 @@ class IpValidator extends AbstractHandler
 {
 
     #[Override]
-    public function handle(string $url)
+    public function handle(string $link)
     {
-        $host = trim((string) parse_url($url, PHP_URL_HOST), '[]');
+        $host = trim((string) parse_url($link, PHP_URL_HOST), '[]');
 
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             $isPublic = filter_var(
@@ -28,6 +28,6 @@ class IpValidator extends AbstractHandler
             }
         }
 
-        return parent::handle($url);
+        return parent::handle($link);
     }
 }

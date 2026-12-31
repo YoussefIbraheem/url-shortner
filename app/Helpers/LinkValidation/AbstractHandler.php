@@ -9,10 +9,10 @@ abstract class AbstractHandler implements Handler
     private ?Handler $nextHandler = null;
 
     #[Override]
-    public function handle(string $url)
+    public function handle(string $link)
     {
         if ($this->nextHandler) {
-            return $this->nextHandler->handle($url);
+            return $this->nextHandler->handle($link);
         }
 
         return true;
