@@ -24,6 +24,7 @@ class StoreLinkRequest extends FormRequest
     {
         return [
             'url' => ['required', 'string', 'max:2048'],
+            'custom_alias' => ['nullable', 'string', 'max:255'], // The validator for custom_alias will be handled in the service layer
         ];
     }
 }

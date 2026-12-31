@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLinkRequest;
@@ -9,11 +8,12 @@ use Exception;
 
 class LinkController extends Controller
 {
-    public function addUrl(StoreLinkRequest $request)
+    public function createLink(StoreLinkRequest $request)
     {
         try {
             $url = $request->validated()['url'];
-            (new StoreLink)->execute($url);
+            $customAlias = $request->validated()['custom_alias'] ?? null;
+            (new StoreLink)->execute($url, $customAlias);
             return response()->json([
                 "message" => "Link added successfully"
             ]);
