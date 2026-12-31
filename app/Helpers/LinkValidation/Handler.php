@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Helpers\UrlValidation;
+namespace App\Helpers\LinkValidation;
 
 interface Handler
 {

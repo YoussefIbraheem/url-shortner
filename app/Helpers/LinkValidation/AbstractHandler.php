@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Helpers\UrlValidation;
+namespace App\Helpers\LinkValidation;
+use App\Helpers\LinkValidation\Handler;
 use Override;
 
 abstract class AbstractHandler implements Handler

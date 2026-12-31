@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Helpers\UrlValidation\Validators;
+namespace App\Helpers\LinkValidation\Validators;
 
-use App\Helpers\UrlValidation\AbstractHandler;
+use App\Helpers\LinkValidation\AbstractHandler;
 use Illuminate\Validation\ValidationException;
 use Override;
 
