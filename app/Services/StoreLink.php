@@ -7,9 +7,8 @@ use App\Helpers\LinkValidation\Validators\HostValidator;
 use App\Helpers\LinkValidation\Validators\IpValidator;
 use App\Helpers\LinkValidation\Validators\SchemeValidator;
 use App\Models\Link;
-use App\Rules\CustomAliasValidationRule;
+use App\Rules\LinkCustomAliasValidationRule;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Validator;
 
 class StoreLink
 {
@@ -28,7 +27,7 @@ class StoreLink
 
             if ($customAlias !== null) {
 
-                (new CustomAliasValidationRule())->validate('custom_alias', $customAlias, function ($message) {
+                (new LinkCustomAliasValidationRule())->validate('custom_alias', $customAlias, function ($message) {
                     throw new \Illuminate\Validation\ValidationException(
                         response()->json(['error' => $message], 422)
                     );
