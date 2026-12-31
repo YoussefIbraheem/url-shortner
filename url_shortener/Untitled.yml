@@ -5,12 +5,21 @@ info:
 
 http:
   method: POST
-  url: "{{url}}/url"
+  url: "{{url}}/links/?XDEBUG_TRIGGER=1"
+  headers:
+    - name: Cookie
+      value: XDEBUG_SESSION=VSCODE
+      disabled: true
+  params:
+    - name: XDEBUG_TRIGGER
+      value: "1"
+      type: query
   body:
     type: json
     data: |-
       {
-        "url":"https://refactoring.guru/design-patterns/chain-of-responsibility/php/example"
+        "url":"https://refactoring.guru/design-patterns/chain-of-responsibility/php/example",
+        "custom_alias":"cordp"
       }
   auth: inherit
 

@@ -1,6 +1,13 @@
 services:
-  urlshortner:
-    image: urlshortner
+  app1:
     build:
-      context: .
-      dockerfile: ./Dockerfile
+      args:
+        INSTALL_XDEBUG: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  app2:
+    build:
+      args:
+        INSTALL_XDEBUG: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

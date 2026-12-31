@@ -9,6 +9,7 @@ RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
 # ---------- Stage 2: runtime (php-fpm) ----------
 # Same image is used by: app1, app2, queue worker, scheduler
 FROM php:8.5-fpm-alpine
+ARG INSTALL_XDEBUG=false
 
 # fcgi: provides cgi-fcgi for the compose healthcheck (php-fpm /ping)
 # OPcache is built into PHP 8.5, so it is not installed as an extension.
@@ -17,6 +18,16 @@ RUN apk add --no-cache fcgi \
     && docker-php-ext-install pdo_mysql bcmath pcntl \
     && pecl install redis \
     && docker-php-ext-enable redis \
+    && if [ "$INSTALL_XDEBUG" = "true" ]; then \
+        pecl install xdebug \
+        && docker-php-ext-enable xdebug \
+        && { \
+            echo 'xdebug.mode=debug'; \
+            echo 'xdebug.start_with_request=trigger'; \
+            echo 'xdebug.client_host=host.docker.internal'; \
+            echo 'xdebug.client_port=9003'; \
+        } > /usr/local/etc/php/conf.d/zz-xdebug.ini; \
+    fi \
     && apk del .build-deps
 
 RUN { \
