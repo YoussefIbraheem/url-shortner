@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::post('/url', [LinkController::class, 'addUrl'])->middleware('auth:sanctum');
+Route::prefix('/links')->group(function () {
+    Route::post('/', [LinkController::class, 'createLink'])->middleware('auth:sanctum');
+});
 
 Route::get('/db/stats', [LinkController::class, 'getTableData'])->middleware('auth:sanctum');
 
