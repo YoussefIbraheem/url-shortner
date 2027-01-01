@@ -7,8 +7,11 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::prefix('/links')->group(function () {
-    Route::post('/', [LinkController::class, 'createLink'])->middleware('auth:sanctum');
+Route::middleware('auth:sanctum')->prefix('/links')->group(function () {
+    Route::post('/', [LinkController::class, 'createLink']);
+    Route::patch('/{id}', [LinkController::class, 'updateLink']);
+    Route::get('/', [LinkController::class, 'listLinks']);
+    Route::get('/{id}', [LinkController::class, 'getLinkById']);
 });
 
 Route::get('/db/stats', [LinkController::class, 'getTableData'])->middleware('auth:sanctum');

@@ -5,6 +5,7 @@ namespace App\Rules;
 use App\Enums\LinkStatus;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Carbon;
 use Illuminate\Translation\PotentiallyTranslatedString;
 
 class LinkRedirectValidationRule implements ValidationRule
@@ -16,7 +17,13 @@ class LinkRedirectValidationRule implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if ($value->expires_at !== null && $value->expires_at <= new \DateTime()) {
+        if ($value === null) {
+            $fail('The link does not exist.');
+
+            return;
+        }
+
+        if ($value->expires_at !== null && Carbon::parse($value->expires_at)->isPast()) {
             $fail('The link has expired. The link is no longer valid for redirection.');
         }
 
