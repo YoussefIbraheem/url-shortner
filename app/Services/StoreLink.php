@@ -15,7 +15,7 @@ use Throwable;
 
 class StoreLink
 {
-    public function execute(string $link, ?string $customAlias = null, ?string $expired_at = null): bool|Throwable
+    public function execute(string $link, ?string $customAlias = null, ?string $expires_at = null): bool|Throwable
     {
         $schemeCheck = new SchemeValidator();
         $hostCheck = new HostValidator();
@@ -25,7 +25,7 @@ class StoreLink
 
         $schemeCheck->handle($link);
 
-        return DB::transaction(function () use ($link, $customAlias, $expired_at) {
+        return DB::transaction(function () use ($link, $customAlias, $expires_at) {
             $nextLinkId = DB::select("SHOW TABLE STATUS LIKE 'links'")[0]->Auto_increment;
 
             if ($customAlias !== null) {
@@ -41,16 +41,16 @@ class StoreLink
                 $shortCode = Base62IdParser::encode($nextLinkId);
             }
 
-            (new LinkExpirationRuleValidation())->validate('expired_at', $expired_at, function ($message) {
+            (new LinkExpirationRuleValidation())->validate('expires_at', $expires_at, function ($message) {
                 throw ValidationException::withMessages([
-                    'expired_at' => [$message],
+                    'expires_at' => [$message],
                 ]);
             });
 
             Link::create([
                 'destination_url' => $link,
                 'short_code' => $shortCode,
-                'expired_at' => $expired_at,
+                'expires_at' => $expires_at,
             ]);
 
             return true;
