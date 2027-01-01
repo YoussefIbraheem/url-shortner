@@ -8,11 +8,14 @@ use App\Helpers\LinkValidation\Validators\IpValidator;
 use App\Helpers\LinkValidation\Validators\SchemeValidator;
 use App\Models\Link;
 use App\Rules\LinkCustomAliasValidationRule;
+use App\Rules\LinkExpirationRuleValidation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class StoreLink
 {
-    public function execute(string $link, ?string $customAlias = null,?string $expired_at = null): bool
+    public function execute(string $link, ?string $customAlias = null, ?string $expired_at = null): bool|Throwable
     {
         $schemeCheck = new SchemeValidator();
         $hostCheck = new HostValidator();
@@ -28,9 +31,9 @@ class StoreLink
             if ($customAlias !== null) {
 
                 (new LinkCustomAliasValidationRule())->validate('custom_alias', $customAlias, function ($message) {
-                    throw new \Illuminate\Validation\ValidationException(
-                        response()->json(['error' => $message], 422)
-                    );
+                    throw ValidationException::withMessages([
+                        'custom_alias' => [$message],
+                    ]);
                 });
 
                 $shortCode = $customAlias;
@@ -38,7 +41,13 @@ class StoreLink
                 $shortCode = Base62IdParser::encode($nextLinkId);
             }
 
-            $newLink = Link::create([
+            (new LinkExpirationRuleValidation())->validate('expired_at', $expired_at, function ($message) {
+                throw ValidationException::withMessages([
+                    'expired_at' => [$message],
+                ]);
+            });
+
+            Link::create([
                 'destination_url' => $link,
                 'short_code' => $shortCode,
                 'expired_at' => $expired_at,

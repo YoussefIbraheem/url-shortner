@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLinkRequest;
 use App\Services\GetLinkTableData;
 use App\Services\StoreLink;
 use Exception;
+use Illuminate\Validation\ValidationException;
 
 class LinkController extends Controller
 {
@@ -18,8 +20,10 @@ class LinkController extends Controller
             return response()->json([
                 "message" => "Link added successfully"
             ]);
-        } catch (Exception $e) {
-            return response()->json(["error" => $e]);
+        } catch (ValidationException $e) {
+            return response()->json([
+                "error" => $e->errors()
+            ], 422);
         }
     }
 
