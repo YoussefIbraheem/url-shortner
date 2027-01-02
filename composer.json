@@ -5,7 +5,8 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Youssef\\UrlShortner\\": "src/"
+            "Youssef\\UrlShortner\\": "src/",
+            "Tests\\": "tests/"
         }
     },
     "authors": [
@@ -25,6 +26,13 @@
         "laravel/sanctum": "^4.0"
     },
     "require-dev": {
-        "laravel/pail": "^1.3"
+        "laravel/pail": "^1.3",
+        "pestphp/pest": "^5.5",
+        "pestphp/pest-plugin-laravel": "^5.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     }
 }

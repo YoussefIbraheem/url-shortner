@@ -1,10 +1,19 @@
 # ---------- Stage 1: PHP dependencies ----------
 FROM composer:2 AS vendor
+ARG INSTALL_DEV_DEPS=false
 WORKDIR /app
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
+RUN if [ "$INSTALL_DEV_DEPS" = "true" ]; then \
+        composer install --no-scripts --no-autoloader --prefer-dist --no-interaction; \
+    else \
+        composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction; \
+    fi
 COPY . .
-RUN composer dump-autoload --optimize --no-dev --classmap-authoritative
+RUN if [ "$INSTALL_DEV_DEPS" = "true" ]; then \
+        composer dump-autoload --optimize --classmap-authoritative; \
+    else \
+        composer dump-autoload --optimize --no-dev --classmap-authoritative; \
+    fi
 
 # ---------- Stage 2: runtime (php-fpm) ----------
 # Same image is used by: app1, app2, queue worker, scheduler
@@ -13,7 +22,7 @@ ARG INSTALL_XDEBUG=false
 
 # fcgi: provides cgi-fcgi for the compose healthcheck (php-fpm /ping)
 # OPcache is built into PHP 8.5, so it is not installed as an extension.
-RUN apk add --no-cache fcgi \
+RUN apk add --no-cache fcgi bash \
     && apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && docker-php-ext-install pdo_mysql bcmath pcntl \
     && pecl install redis \
@@ -50,8 +59,10 @@ RUN { \
 
 WORKDIR /var/www/html
 COPY --from=vendor --chown=www-data:www-data /app /var/www/html
+COPY scripts/pest /usr/local/bin/pest
 
 RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod 755 /usr/local/bin/pest \
     && chown -R www-data:www-data storage bootstrap/cache
 
 USER www-data

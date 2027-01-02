@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+unset DB_URL
+
+export APP_ENV=testing
+export DB_CONNECTION=mariadb
+export DB_HOST=mariadb-primary
+export DB_READ_HOST=mariadb-primary
+export DB_DATABASE=testing
+export CACHE_STORE=array
+export SESSION_DRIVER=array
+export QUEUE_CONNECTION=sync
+export MAIL_MAILER=array
+export FILESYSTEM_DISK=local
+export BROADCAST_CONNECTION=null
+
+exec /var/www/html/vendor/bin/pest "$@"

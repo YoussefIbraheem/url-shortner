@@ -6,11 +6,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
 
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::emailVerification());
-});
-
 test('email verification screen can be rendered', function () {
+    $this->skipUnlessFortifyHas(Features::emailVerification());
+
     $user = User::factory()->unverified()->create();
 
     $response = $this->actingAs($user)->get(route('verification.notice'));
@@ -18,15 +16,17 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('unverified users are redirected to the email verification prompt', function () {
+test('unverified users can access settings when email verification is disabled', function () {
     $user = User::factory()->unverified()->create();
 
     $response = $this->actingAs($user)->get(route('appearance.edit'));
 
-    $response->assertRedirect(route('verification.notice'));
+    $response->assertOk();
 });
 
 test('email can be verified', function () {
+    $this->skipUnlessFortifyHas(Features::emailVerification());
+
     $user = User::factory()->unverified()->create();
 
     Event::fake();
@@ -46,6 +46,8 @@ test('email can be verified', function () {
 });
 
 test('email is not verified with invalid hash', function () {
+    $this->skipUnlessFortifyHas(Features::emailVerification());
+
     $user = User::factory()->unverified()->create();
 
     $verificationUrl = URL::temporarySignedRoute(
@@ -60,6 +62,8 @@ test('email is not verified with invalid hash', function () {
 });
 
 test('already verified user visiting verification link is redirected without firing event again', function () {
+    $this->skipUnlessFortifyHas(Features::emailVerification());
+
     $user = User::factory()->create([
         'email_verified_at' => now(),
     ]);

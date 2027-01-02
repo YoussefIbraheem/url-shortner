@@ -140,6 +140,12 @@ services:
     # ---------------- Laravel app (php-fpm) x2 ----------------
     app1:
         <<: *laravel
+        image: url-shortener-app1:testing
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                INSTALL_DEV_DEPS: "true"
         healthcheck: *app-healthcheck
         develop: *app-develop
 
@@ -233,9 +239,11 @@ services:
               REPL_PASSWORD_SQL=$$(escape_sql_string "$$REPL_PASSWORD")
               DB_DATABASE_SQL=$$(printf '%s' "$$DB_DATABASE" | sed 's/`/``/g')
               mariadb -h mariadb-primary -uroot -p"$$ROOT_PASSWORD" <<SQL
+              CREATE DATABASE IF NOT EXISTS \`testing\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
               CREATE USER IF NOT EXISTS '$$DB_USERNAME_SQL'@'%' IDENTIFIED BY '$$DB_PASSWORD_SQL';
               ALTER USER '$$DB_USERNAME_SQL'@'%' IDENTIFIED BY '$$DB_PASSWORD_SQL';
               GRANT ALL PRIVILEGES ON \`$$DB_DATABASE_SQL\`.* TO '$$DB_USERNAME_SQL'@'%';
+              GRANT ALL PRIVILEGES ON \`testing\`.* TO '$$DB_USERNAME_SQL'@'%';
               CREATE USER IF NOT EXISTS '$$REPL_USER_SQL'@'%' IDENTIFIED BY '$$REPL_PASSWORD_SQL';
               ALTER USER '$$REPL_USER_SQL'@'%' IDENTIFIED BY '$$REPL_PASSWORD_SQL';
               GRANT REPLICATION SLAVE ON *.* TO '$$REPL_USER_SQL'@'%';

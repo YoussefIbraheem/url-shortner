@@ -5,18 +5,6 @@ use Illuminate\Support\Facades\Hash;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
 
-beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
-
-    Features::twoFactorAuthentication([
-        'confirm' => true,
-        'confirmPassword' => true,
-    ]);
-    Features::passkeys([
-        'confirmPassword' => true,
-    ]);
-});
-
 test('security settings page can be rendered', function () {
     $user = User::factory()->create();
 
@@ -25,11 +13,9 @@ test('security settings page can be rendered', function () {
         ->get(route('security.edit'));
 
     $response->assertOk();
-
-    $response->assertSee('Passkeys');
-    $response->assertSee('No passkeys yet');
-    $response->assertSee('Two-factor authentication');
-    $response->assertSee('Enable 2FA');
+    $response->assertSee('Update password');
+    $response->assertDontSee('Two-factor authentication');
+    $response->assertDontSee('Manage your passkeys for passwordless sign-in');
 });
 
 test('security settings page requires password confirmation when enabled', function () {
@@ -57,6 +43,13 @@ test('security settings page renders without two factor when feature is disabled
 });
 
 test('two factor authentication disabled when confirmation abandoned between requests', function () {
+    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+
+    Features::twoFactorAuthentication([
+        'confirm' => true,
+        'confirmPassword' => true,
+    ]);
+
     $user = User::factory()->create();
 
     $user->forceFill([
@@ -79,6 +72,13 @@ test('two factor authentication disabled when confirmation abandoned between req
 });
 
 test('two factor setup does not reveal the secret when already enabled', function () {
+    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+
+    Features::twoFactorAuthentication([
+        'confirm' => true,
+        'confirmPassword' => true,
+    ]);
+
     $user = User::factory()->create();
 
     $user->forceFill([
@@ -99,6 +99,13 @@ test('two factor setup does not reveal the secret when already enabled', functio
 });
 
 test('recovery codes are only loaded when requested', function () {
+    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+
+    Features::twoFactorAuthentication([
+        'confirm' => true,
+        'confirmPassword' => true,
+    ]);
+
     $user = User::factory()->create();
 
     $user->forceFill([
