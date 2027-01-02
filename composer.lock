@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3c05c11fcc996096cea7106f2c882509",
+    "content-hash": "37b960123a68489d1224f06670d4d028",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2382,6 +2382,93 @@
                 }
             ],
             "time": "2026-11-28T14:18:10+00:00"
+        },
+        {
+            "name": "linkxtr/laravel-qrcode",
+            "version": "v4.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Linkxtr/laravel-qrcode.git",
+                "reference": "be84eab212728d5c2425854b3d60428ff6dc151b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Linkxtr/laravel-qrcode/zipball/be84eab212728d5c2425854b3d60428ff6dc151b",
+                "reference": "be84eab212728d5c2425854b3d60428ff6dc151b",
+                "shasum": ""
+            },
+            "require": {
+                "bacon/bacon-qr-code": "^3.0",
+                "illuminate/contracts": "^12.0 || ^13.0",
+                "illuminate/support": "^12.0 || ^13.0",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "chillerlan/php-qrcode": "^6.0",
+                "ergebnis/composer-normalize": "^2.54",
+                "laravel/pao": "^1.1",
+                "laravel/pint": "^1.0",
+                "orchestra/testbench": "^10.0 || ^11.0",
+                "pestphp/pest": "^3.0 || ^4.0",
+                "pestphp/pest-plugin-laravel": "^3.0 || ^4.0",
+                "pestphp/pest-plugin-type-coverage": "^3.0 || ^4.0",
+                "phpstan/phpstan": "^2.0",
+                "rector/rector": "^1.0 || ^2.0",
+                "shipfastlabs/pun": "^0.4.4",
+                "spatie/invade": "^2.1"
+            },
+            "suggest": {
+                "ext-gd": "Required to generate PNG and WebP images via GD",
+                "ext-imagick": "Required to generate PNG and WebP images via Imagick"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "QrCode": "Linkxtr\\QrCode\\Facades\\QrCode"
+                    },
+                    "providers": [
+                        "Linkxtr\\QrCode\\QrCodeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/helpers.php"
+                ],
+                "psr-4": {
+                    "Linkxtr\\QrCode\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Khaled Sadek",
+                    "email": "khaledsadek286@gmail.com",
+                    "homepage": "https://github.com/khaled-sadek"
+                }
+            ],
+            "description": "A clean, modern, and easy-to-use QR code generator for Laravel",
+            "keywords": [
+                "bacon-qr-code",
+                "laravel",
+                "payment",
+                "png",
+                "qr",
+                "qr-code",
+                "qrcode",
+                "svg",
+                "vCard",
+                "wifi"
+            ],
+            "support": {
+                "issues": "https://github.com/Linkxtr/laravel-qrcode/issues",
+                "source": "https://github.com/Linkxtr/laravel-qrcode/tree/v4.0.1"
+            },
+            "time": "2026-12-21T14:14:44+00:00"
         },
         {
             "name": "livewire/flux",
